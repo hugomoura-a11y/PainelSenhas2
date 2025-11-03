@@ -13,7 +13,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      min-height: 100vh;
+      height: 100vh;
       margin: 0;
       padding-top: 40px;
     }
@@ -21,7 +21,6 @@
     h1 {
       font-size: 2.5rem;
       margin-bottom: 20px;
-      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
     }
 
     #senha {
@@ -31,3 +30,148 @@
       background: #fff;
       color: #007bff;
       border-radius: 20px;
+      padding: 30px 80px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    button {
+      font-size: 1.5rem;
+      padding: 15px 30px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background-color: #0056b3;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #003f7f;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+
+    #historico {
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 15px;
+      width: 80%;
+      max-width: 600px;
+      margin-top: 40px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    #historico h2 {
+      margin-bottom: 10px;
+      font-size: 1.5rem;
+      text-decoration: underline;
+    }
+
+    #lista-historico {
+      font-size: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .item-historico {
+      background: #fff;
+      color: #007bff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>🔔 Painel de Chamadas</h1>
+  <div id="senha">000</div>
+
+  <div>
+    <button onclick="anterior()">◀ Anterior</button>
+    <button onclick="proxima()">Próxima ▶</button>
+    <button onclick="resetar()">🔄 Resetar</button>
+  </div>
+
+  <div id="historico">
+    <h2>Histórico de Senhas</h2>
+    <div id="lista-historico"></div>
+  </div>
+
+  <footer>Senhas de 1 a 100</footer>
+
+  <script>
+    let senhaAtual = 0;
+    const maxSenha = 100;
+    const senhaDisplay = document.getElementById("senha");
+    const listaHistorico = document.getElementById("lista-historico");
+    const somSino = new Audio("https://actions.google.com/sounds/v1/alarms/medium_bell_ring.ogg");
+    let historico = [];
+
+    function atualizarDisplay() {
+      senhaDisplay.textContent = senhaAtual.toString().padStart(3, '0');
+    }
+
+    function proxima() {
+      if (senhaAtual < maxSenha) {
+        senhaAtual++;
+        registrarHistorico(senhaAtual);
+        atualizarDisplay();
+        tocarSinoEFalar();
+      }
+    }
+
+    function anterior() {
+      if (senhaAtual > 1) {
+        senhaAtual--;
+        registrarHistorico(senhaAtual);
+        atualizarDisplay();
+        tocarSinoEFalar();
+      }
+    }
+
+    function resetar() {
+      senhaAtual = 0;
+      historico = [];
+      atualizarDisplay();
+      listaHistorico.innerHTML = "";
+      speechSynthesis.cancel();
+    }
+
+    function registrarHistorico(numero) {
+      if (!historico.includes(numero)) {
+        historico.push(numero);
+        atualizarHistorico();
+      }
+    }
+
+    function atualizarHistorico() {
+      listaHistorico.innerHTML = historico
+        .slice()
+        .reverse()
+        .map(n => `<div class="item-historico">${n.toString().padStart(3, '0')}</div>`)
+        .join("");
+    }
+
+    function tocarSinoEFalar() {
+      somSino.play();
+      setTimeout(() => {
+        const msg = new SpeechSynthesisUtterance(`Senha ${senhaAtual}`);
+        msg.lang = "pt-BR";
+        speechSynthesis.speak(msg);
+      }, 1000);
+    }
+
+    atualizarDisplay();
+  </script>
+</body>
+</html>
